@@ -92,3 +92,40 @@ for i in [v01ver, v03ver, v04ver]:
     print("b = {}".format(b(i[0],N)))
     print("e = {}".format(e(i[0],N)))
     print()
+
+#Part 2
+
+#The orbit becomes a hyperobola when the mechanical energy of the system is greater then zero. So we need a functuion for energy
+#The earths mass is negligeble compared to the sun so we can use a simple formula.
+def energy(v0,r0):
+    return 0.5*np.dot(v0,v0) - G*M/np.linalg.norm(r0)
+
+def orbit_type(v0,r0):
+    E = energy(v0,r0)
+
+    if E<0:
+        return 'ellipse'
+    elif E==0:
+        return 'parabola'
+    else:
+        return 'hyperbola'
+
+def escape_velocity_bisection(a, b, r0, toll):
+
+    while abs(b-a) > toll:
+        c = (a+b)/2
+
+        if energy(a, r0)*energy(c, r0) < 0:
+            b = c
+        else:
+            a = c
+
+    return c, energy(c, r0)
+
+r0 = np.array([149.6e9,0.0])
+G = 6.67348e-11
+M = 1.989e30
+
+escape_velocity, escape_energy = escape_velocity_bisection(30000,50000,r0,1e-6)
+print('Escape velocity = '+str(round(escape_velocity,2)))
+print('Escape energy = '+str(round(escape_energy,8)))
